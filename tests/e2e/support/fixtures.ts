@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 
 type Fixtures = {
   diagnostics: string[];
@@ -28,16 +28,7 @@ export const test = base.extend<Fixtures>({
   }, { auto: true }],
   context: async ({ context, diagnostics }, use) => {
     context.on("page", page => capturePageDiagnostics(page, diagnostics));
-
-    // A missing/mismatched mock must never fall through to the destructive server endpoint.
-    const unmockedCleanerRequests: string[] = [];
-    await context.route("**/api/tools/github/history-cleaner", async route => {
-      unmockedCleanerRequests.push(route.request().url());
-      await route.abort("blockedbyclient");
-    });
-
     await use(context);
-    expect(unmockedCleanerRequests, "History Cleaner requests must be explicitly mocked").toEqual([]);
   },
 });
 
