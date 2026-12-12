@@ -39,7 +39,7 @@ npm install
 
 ### Local PostgreSQL
 
-The project uses PostgreSQL 18 for Task Hold'em rooms, history-cleaner jobs, feedback and Socket.IO attachments. Start a local container:
+The project uses PostgreSQL 18 for Task Hold'em rooms, feedback and Socket.IO attachments. Start a local container:
 
 ```bash
 docker run --name os-postgres \
@@ -59,15 +59,13 @@ Then copy `.env.example` to `.env` and fill in `POSTGRES_PRISMA_URL`:
 cp .env.example .env
 ```
 
-Set up your database:
+Apply the checked-in migrations to a fresh or migration-managed database:
 
 ```bash
-# First-time setup:
-npx prisma db push
-
-# Or for existing setups:
-npx prisma migrate dev
+npx prisma migrate deploy
 ```
+
+For an existing database initialized with `prisma db push`, [baseline the migrations already reflected in its schema](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) before running `migrate deploy`.
 
 ## 🚧 Development
 
@@ -104,7 +102,7 @@ After building, `npx playwright test ...` reruns selected specs without rebuildi
 
 GitHub Actions runs E2E only on the weekly schedule or manual dispatch, grouped by browser engine.
 Failures fail the workflow; artifacts include HTML/JUnit reports, failure screenshots/traces, browser diagnostics, and `logs/e2e-server.log`.
-TaskHold'em exercises real WebSockets/PostgreSQL, including two Nitro instances for concurrent-command tests. History Cleaner submissions are mocked with fake tokens and blocked unless explicitly intercepted.
+TaskHold'em exercises real WebSockets/PostgreSQL, including two Nitro instances for concurrent-command tests.
 Do not run builds and Playwright simultaneously: `npm run build` removes previous reports and test results.
 
 ## 🚀 Production

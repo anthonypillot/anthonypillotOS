@@ -26,10 +26,11 @@ test("a player-list avatar responds to touch while its card companion is offscre
   await alice.page.emulateMedia({ reducedMotion: "no-preference" });
   await alice.vote(8);
   const sidebar = alice.page.getByRole("complementary", { name: "Room sidebar", exact: true });
-  await sidebar.evaluate((element) => { element.scrollIntoView({ block: "start" }); window.scrollBy(0, -112); });
+  await sidebar.evaluate(element => window.scrollBy(0, element.getBoundingClientRect().top - 112));
   const companion = alice.page.getByTestId("card-companion");
   await expect(companion).not.toBeInViewport();
   const hello = alice.player("Alice").getByRole("button", { name: "Say hello to Alice", exact: true });
+  await expect(hello).toBeInViewport();
   const bounds = (await hello.boundingBox())!;
   expect(bounds.width).toBeGreaterThanOrEqual(44);
   expect(bounds.height).toBeGreaterThanOrEqual(44);

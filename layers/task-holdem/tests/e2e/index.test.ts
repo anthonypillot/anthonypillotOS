@@ -98,25 +98,34 @@ test("landing conversation respects reduced motion and pauses outside the viewpo
 test("landing introduction is centered below the desktop breakpoint", async ({ page }) => {
   await page.goto(routes.taskHoldemLanding);
   await page.evaluate(() => document.fonts.ready);
-  const brand = page.getByRole("heading", { name: "TaskHold’em", level: 1 }).locator("..");
+  const heading = page.getByRole("heading", { name: "TaskHold’em", level: 1 });
+  const brand = heading.locator("..");
+  const logo = brand.locator("img");
   const introduction = brand.locator("..");
   const viewport = page.viewportSize()!;
   for (const width of new Set([320, viewport.width])) {
     await page.setViewportSize({ width, height: viewport.height });
     const centered = width < 1024;
     await expect(introduction).toHaveCSS("text-align", centered ? "center" : "left");
-    await expect(brand).toHaveCSS("justify-content", centered ? "center" : "flex-start");
 
-    const bounds = await introduction.boundingBox();
+    const bounds = (await introduction.boundingBox())!;
+    const logoBounds = (await logo.boundingBox())!;
+    const headingBounds = (await heading.boundingBox())!;
+    const contentBounds = [
+      { x: logoBounds.x, width: headingBounds.x + headingBounds.width - logoBounds.x },
+      (await introduction.locator(":scope > p").boundingBox())!,
+      (await page.getByTestId("task-holdem-launch").boundingBox())!,
+    ];
+
+    const center = bounds.x + bounds.width / 2;
     if (centered) {
-      expect(bounds!.x + bounds!.width / 2).toBeCloseTo(width / 2, 0);
+      expect(center).toBeCloseTo(width / 2, 0);
     }
-    for (const element of [introduction.locator(":scope > p"), page.getByTestId("task-holdem-launch")]) {
-      const elementBounds = await element.boundingBox();
+    for (const elementBounds of contentBounds) {
       if (centered) {
-        expect(elementBounds!.x + elementBounds!.width / 2).toBeCloseTo(bounds!.x + bounds!.width / 2, 0);
+        expect(elementBounds.x + elementBounds.width / 2).toBeCloseTo(center, 0);
       } else {
-        expect(elementBounds!.x).toBeCloseTo(bounds!.x, 0);
+        expect(elementBounds.x).toBeCloseTo(bounds.x, 0);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);

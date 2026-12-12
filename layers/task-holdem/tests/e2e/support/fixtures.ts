@@ -96,7 +96,12 @@ export const test = base.extend<Fixtures>({
           try {
             if (testInfo.status !== testInfo.expectedStatus) {
               for (const page of context.pages()) {
-                await testInfo.attach(`${name}-screenshot`, { body: await page.screenshot(), contentType: "image/png" });
+                try {
+                  const body = await page.screenshot({ timeout: 3_000 });
+                  await testInfo.attach(`${name}-screenshot`, { body, contentType: "image/png" });
+                } catch (error) {
+                  diagnostics.push(`[screenshot] ${name}: ${String(error)}`);
+                }
               }
             }
           } finally {
