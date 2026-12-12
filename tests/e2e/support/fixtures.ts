@@ -2,7 +2,6 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 type Fixtures = {
   diagnostics: string[];
-  captureDiagnostics: undefined;
 };
 
 export function capturePageDiagnostics(page: Page, logs: string[]): void {
@@ -16,10 +15,18 @@ export function capturePageDiagnostics(page: Page, logs: string[]): void {
 }
 
 export const test = base.extend<Fixtures>({
-  diagnostics: async ({ browserName }, use) => {
-    await use([`Browser: ${browserName}`]);
-  },
-  captureDiagnostics: [async ({ context, diagnostics }, use, testInfo) => {
+  // Automatic diagnostics must be available before conditional skips without launching a browser.
+  diagnostics: [async ({ browserName }, use, testInfo) => {
+    const logs = [`Browser: ${browserName}`];
+    await use(logs);
+    if (testInfo.status !== testInfo.expectedStatus) {
+      await testInfo.attach("browser-diagnostics", {
+        body: logs.join("\n"),
+        contentType: "text/plain",
+      });
+    }
+  }, { auto: true }],
+  context: async ({ context, diagnostics }, use) => {
     context.on("page", page => capturePageDiagnostics(page, diagnostics));
 
     // A missing/mismatched mock must never fall through to the destructive server endpoint.
@@ -29,18 +36,9 @@ export const test = base.extend<Fixtures>({
       await route.abort("blockedbyclient");
     });
 
-    try {
-      await use(undefined);
-      expect(unmockedCleanerRequests, "History Cleaner requests must be explicitly mocked").toEqual([]);
-    } finally {
-      if (testInfo.status !== testInfo.expectedStatus || unmockedCleanerRequests.length > 0) {
-        await testInfo.attach("browser-diagnostics", {
-          body: diagnostics.join("\n") || "No browser warnings, errors, or failed requests captured.",
-          contentType: "text/plain",
-        });
-      }
-    }
-  }, { auto: true }],
+    await use(context);
+    expect(unmockedCleanerRequests, "History Cleaner requests must be explicitly mocked").toEqual([]);
+  },
 });
 
 export { expect } from "@playwright/test";
