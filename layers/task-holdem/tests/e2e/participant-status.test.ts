@@ -48,6 +48,7 @@ test("a reconnecting participant uses the connection message instead of a loader
 test("the working lattice animates only while visible and respects reduced motion", async ({ roomId, createPlayer, browserName, isMobile }) => {
   test.skip(browserName !== "chromium" || isMobile, "Exercise real animation lifecycle once; every project verifies the static reduced-motion state.");
   const alice = await createPlayer(roomId, "Alice");
+  await alice.page.setViewportSize({ width: 1104, height: 440 });
   const status = alice.player("Alice").getByRole("status");
   const cell = status.locator(".lattice-run .lattice-cell").first();
   await alice.page.emulateMedia({ reducedMotion: "no-preference" });
@@ -59,7 +60,9 @@ test("the working lattice animates only while visible and respects reduced motio
   await alice.page.emulateMedia({ reducedMotion: "reduce" });
   await expect(cell).toHaveCSS("animation-name", "none");
   await alice.page.emulateMedia({ reducedMotion: "no-preference" });
-  await alice.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await alice.openChat();
+  await alice.page.getByRole("textbox", { name: "Your message", exact: true }).scrollIntoViewIfNeeded();
+  await expect(status).not.toBeInViewport();
   await expect(status).toHaveAttribute("data-running", "false");
   await expect(cell).toHaveCSS("animation-play-state", "paused");
   await status.scrollIntoViewIfNeeded();
