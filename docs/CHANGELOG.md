@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/anthonypillot/anthonypillotOS/compare/v1.6.0...v1.6.1) (2026-12-12)
+
+
+### Performance Improvements
+
+* **deps:** update dependencies ([#117](https://github.com/anthonypillot/anthonypillotOS/issues/117)) ([d0e3404](https://github.com/anthonypillot/anthonypillotOS/commit/d0e3404b55b78602dbafaaa91efc36c312142b38))
+
 # [1.6.0](https://github.com/anthonypillot/anthonypillotOS/compare/v1.5.12...v1.6.0) (2026-11-04)
 
 
