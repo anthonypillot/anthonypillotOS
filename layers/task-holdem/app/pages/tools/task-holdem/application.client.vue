@@ -1,16 +1,11 @@
 <template>
   <section class="relative isolate mx-auto w-full max-w-7xl overflow-x-clip px-4 pb-12 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-    <header class="mb-8 flex flex-col justify-between gap-5 border-b border-default pb-6 sm:flex-row sm:items-center">
-      <div class="flex min-w-0 items-center gap-3">
-        <NuxtImg class="size-11 shrink-0" :src="taskHoldemApplication.faviconDark" alt="" />
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-xl font-semibold tracking-tight text-highlighted">{{ taskHoldemApplication.name }}</h1>
-            <span class="rounded border border-primary/15 bg-primary/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-primary">Planning poker</span>
-          </div>
-          <p class="mt-1 text-xs text-muted">Less guesswork. More alignment.</p>
-        </div>
-      </div>
+    <ToolsApplicationHeader
+      :application="taskHoldemApplication"
+      category="Planning poker"
+      tagline="Less guesswork. More alignment."
+      class="flex-col sm:flex-row sm:items-center"
+    >
       <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
         <span role="status" data-testid="connection-status" class="flex items-center gap-2 text-xs text-muted" aria-live="polite">
           <span class="size-1.5 rounded-full" :class="isConnected && (!isJoined || isAdmitted) ? 'bg-success' : 'bg-warning'" />{{ connectionLabel }}
@@ -18,7 +13,7 @@
         <TaskHoldemFeedback :feedback="feedback" />
         <TaskHoldemUser v-if="currentParticipant" :participant="currentParticipant" :disabled="!canAct" :active="isConnected && isAdmitted && !isLoading" @leave="leave" />
       </div>
-    </header>
+    </ToolsApplicationHeader>
 
     <div v-if="error" role="alert" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/20 bg-warning/5 p-4 text-sm text-warning">
       <p class="min-w-0 flex-1">{{ error }}</p>

@@ -73,7 +73,6 @@ export default defineNuxtConfig({
 
   routeRules: {
     "/": { swr: true },
-    "/tools/it-facts": { swr: true },
   },
 
   modules: ["@nuxt/ui", "@nuxt/eslint", "@nuxt/image", "@nuxt/test-utils/module", "@nuxtjs/plausible", "@nuxt/fonts"],

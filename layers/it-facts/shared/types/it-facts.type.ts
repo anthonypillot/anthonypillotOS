@@ -1,3 +1,5 @@
+import type { Application } from "../../../../shared/types/application.type";
+
 export type ItFact = {
   id: string;
   statement: string;
@@ -9,8 +11,7 @@ export type ItFact = {
 export const itFactsApplication: Application = {
   id: "it-facts",
   name: "IT Facts",
-  description:
-    "IT Facts is a solo mini-game about the IT universe. Read a statement, decide whether it is true or false, and see how well you know the history of software, hardware, and the companies that shaped them.",
+  description: "Test your tech knowledge with ten true-or-false questions. Discover the story behind each answer and try to beat your best score.",
   path: "/tools/it-facts/application",
   favicon: "/svg/it-facts/logo-light.svg",
   faviconDark: "/svg/it-facts/logo.svg",

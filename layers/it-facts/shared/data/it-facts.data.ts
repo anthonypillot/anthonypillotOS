@@ -1,4 +1,4 @@
-import type { ItFact } from "@@/shared/types/it-facts.type";
+import type { ItFact } from "../types/it-facts.type";
 
 export const itFacts: readonly ItFact[] = [
   {
