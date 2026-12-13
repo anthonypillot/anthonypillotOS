@@ -1,3 +1,10 @@
+## [1.6.2](https://github.com/anthonypillot/anthonypillotOS/compare/v1.6.1...v1.6.2) (2026-12-13)
+
+
+### Performance Improvements
+
+* **it-facts:** revamp IT Facts with a pixel moth and round tracker ([#118](https://github.com/anthonypillot/anthonypillotOS/issues/118)) ([d16d556](https://github.com/anthonypillot/anthonypillotOS/commit/d16d55608d88e95020ce17a53cda7805cfc0e78f))
+
 ## [1.6.1](https://github.com/anthonypillot/anthonypillotOS/compare/v1.6.0...v1.6.1) (2026-12-12)
 
 
