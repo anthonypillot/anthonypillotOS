@@ -1,6 +1,7 @@
 import { expect, test } from "../../../../tests/e2e/support/fixtures";
 import { routes } from "../../../../tests/e2e/configuration";
 import { expectReadableContrast } from "../../../../tests/e2e/support/contrast";
+import { itFacts } from "../../shared/data/it-facts.data";
 
 test("landing page launches the game without starting a round", async ({ page }) => {
   await page.goto(routes.itFactsLanding);
@@ -36,6 +37,32 @@ test("answers show feedback and cannot be changed before advancing", async ({ pa
   await expect(page.getByTestId("it-facts-feedback")).toBeHidden();
   await expect(page.getByRole("button", { name: "True", exact: true })).toBeEnabled();
 });
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`the entire YouTube question fits after reveal (motion: ${reducedMotion})`, async ({ page }) => {
+    const index = itFacts.findIndex(fact => fact.id === "youtube-first-upload");
+    expect(index).toBeGreaterThanOrEqual(0);
+    await page.addInitScript(draw => { Math.random = () => draw; }, (index + 0.5) / itFacts.length);
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(routes.itFacts);
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole("button", { name: "Start a round" }).click();
+
+    const statement = page.getByTestId("it-facts-statement");
+    if (reducedMotion === "no-preference") await expect(statement).toHaveAttribute("aria-busy", "true");
+    await expect(statement).toHaveAttribute("aria-busy", "false");
+    await expect(statement).toContainText(itFacts[index]!.statement, { useInnerText: true });
+
+    // Text assertions alone also match a line clipped by the reveal overlay.
+    const overflow = await statement.evaluate((element) => {
+      const text = document.createRange();
+      text.selectNodeContents(element);
+      return text.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom;
+    });
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+}
 
 test("the score and question stay clear of navigation on a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });

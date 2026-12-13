@@ -5,15 +5,19 @@
         :aria-busy="isAnimating"
         v-bind="animateListeners"
     >
-        <span class="sr-only">{{ text }}</span>
-        <span aria-hidden="true" class="invisible">{{ text }}</span>
+        <!-- Keep the sentence in normal flow: per-letter spans can wrap differently. -->
+        <span :class="[className, { 'opacity-0': showScrambledText }]">{{ text }}</span>
 
-        <span aria-hidden="true" class="absolute inset-0 overflow-hidden">
+        <span
+            v-if="showScrambledText"
+            aria-hidden="true"
+            class="absolute inset-0 overflow-hidden select-none"
+        >
             <span
                 v-for="(char, index) in displayText.split('')"
                 :key="index"
                 :class="
-                    isRevealedOrDone(index) ? className : encryptedClassName
+                    revealedIndices.has(index) ? className : encryptedClassName
                 "
             >
                 {{ char }}
@@ -67,6 +71,7 @@ const isAnimating = ref<boolean>(false);
 const revealedIndices = ref<Set<number>>(new Set());
 const hasAnimated = ref<boolean>(false);
 const isDecrypted = ref<boolean>(props.animateOn !== "click");
+const showScrambledText = computed(() => isAnimating.value || !isDecrypted.value);
 const direction = ref<Direction>("forward");
 const reducedMotion = ref(false);
 
@@ -343,13 +348,6 @@ const animateListeners = computed(() => {
     }
     return {};
 });
-
-function isRevealedOrDone(index: number): boolean {
-    return (
-        revealedIndices.value.has(index) ||
-        (!isAnimating.value && isDecrypted.value)
-    );
-}
 
 let intersectionObserver: IntersectionObserver | null = null;
 let motionQuery: MediaQueryList | undefined;
