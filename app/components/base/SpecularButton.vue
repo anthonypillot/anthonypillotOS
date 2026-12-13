@@ -156,6 +156,8 @@ function mountEffect(button: HTMLAnchorElement, effect: HTMLSpanElement): void {
   effect.appendChild(canvas);
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Reading matches on every frame can consume a pending change before Chromium dispatches it.
+  let reducedMotion = motion.matches;
   let visible = true;
   let contextLost = false;
   let width = 1;
@@ -168,14 +170,14 @@ function mountEffect(button: HTMLAnchorElement, effect: HTMLSpanElement): void {
   let lastTime = performance.now();
 
   function draw(now: number): void {
-    const dt = motion.matches ? 0 : Math.min((now - lastTime) / 1000, 0.05);
+    const dt = reducedMotion ? 0 : Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
     idleAngle += 0.35 * dt;
     const target = pointerAngle !== null && (!props.autoAnimate || proximity > 0) ? pointerAngle : idleAngle;
     const difference = ((target - angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     angle += difference * (1 - Math.exp(-dt * 7));
     const targetBrightness = props.autoAnimate ? 1 : proximity;
-    brightness = motion.matches ? targetBrightness : brightness + (targetBrightness - brightness) * (1 - Math.exp(-dt * 8));
+    brightness = reducedMotion ? targetBrightness : brightness + (targetBrightness - brightness) * (1 - Math.exp(-dt * 8));
     uniforms.uAngle.value = angle;
     uniforms.uRadius.value = Math.min(18, width / 2, height / 2) * dpr;
     uniforms.uIntensity.value = brightness;
@@ -194,7 +196,7 @@ function mountEffect(button: HTMLAnchorElement, effect: HTMLSpanElement): void {
     effectState.value = "static";
     if (!visible || document.hidden) return;
     lastTime = performance.now();
-    if (motion.matches) draw(lastTime);
+    if (reducedMotion) draw(lastTime);
     else {
       effectState.value = "animated";
       frame = requestAnimationFrame(tick);
@@ -214,7 +216,7 @@ function mountEffect(button: HTMLAnchorElement, effect: HTMLSpanElement): void {
   }
 
   function onPointerMove(event: PointerEvent): void {
-    if (!visible || document.hidden || motion.matches || contextLost) return;
+    if (!visible || document.hidden || reducedMotion || contextLost) return;
     const bounds = button.getBoundingClientRect();
     const cx = bounds.left + bounds.width / 2;
     const cy = bounds.top + bounds.height / 2;
@@ -239,7 +241,10 @@ function mountEffect(button: HTMLAnchorElement, effect: HTMLSpanElement): void {
   cleanups.push(() => intersectionObserver.disconnect());
   window.addEventListener("pointermove", onPointerMove, { passive: true, signal: events.signal });
   document.addEventListener("visibilitychange", syncPlayback, { signal: events.signal });
-  motion.addEventListener("change", syncPlayback, { signal: events.signal });
+  motion.addEventListener("change", (event) => {
+    reducedMotion = event.matches;
+    syncPlayback();
+  }, { signal: events.signal });
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     contextLost = true;
